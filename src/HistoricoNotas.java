@@ -1,6 +1,7 @@
 import java.util.*;
 
 public class HistoricoNotas {
+    // Map: Chave (ID do Aluno) -> Valor (Lista de Matrículas)
     private Map<Integer, List<Matricula>> mapaNotas;
 
     public HistoricoNotas() {
@@ -14,6 +15,28 @@ public class HistoricoNotas {
         mapaNotas.get(idEstudante).add(new Matricula(codigoDisciplina, nota));
     }
 
+    public Double obterNota(int idEstudante, String codigoDisciplina) {
+        List<Matricula> lista = obterMatriculas(idEstudante);
+        for (Matricula m : lista) {
+            if (m.getCodigoDisciplina().equalsIgnoreCase(codigoDisciplina)) {
+                return m.getNota();
+            }
+        }
+        return null;
+    }
+
+    public void removerMatricula(int idEstudante, String codigoDisciplina) {
+        if (mapaNotas.containsKey(idEstudante)) {
+            List<Matricula> lista = mapaNotas.get(idEstudante);
+            for (int i = 0; i < lista.size(); i++) {
+                if (lista.get(i).getCodigoDisciplina().equalsIgnoreCase(codigoDisciplina)) {
+                    lista.remove(i);
+                    break;
+                }
+            }
+        }
+    }
+
     public List<Matricula> obterMatriculas(int idEstudante) {
         if (mapaNotas.containsKey(idEstudante)) {
             return mapaNotas.get(idEstudante);
@@ -24,10 +47,7 @@ public class HistoricoNotas {
 
     public double mediaDoEstudante(int idEstudante) {
         List<Matricula> matriculas = obterMatriculas(idEstudante);
-
-        if (matriculas.isEmpty()) {
-            return 0.0;
-        }
+        if (matriculas.isEmpty()) return 0.0;
 
         double soma = 0;
         for (Matricula m : matriculas) {
@@ -48,16 +68,10 @@ public class HistoricoNotas {
                 }
             }
         }
-
-        if (contador == 0) {
-            return 0.0;
-        }
-
-        return soma / contador;
+        return contador == 0 ? 0.0 : soma / contador;
     }
 
     public List<String> topNEstudantesPorMedia(int n, List<Estudante> listaEstudantes) {
-
         List<Estudante> copiaLista = new ArrayList<>(listaEstudantes);
 
         for (int i = 0; i < copiaLista.size(); i++) {
@@ -75,19 +89,13 @@ public class HistoricoNotas {
             }
         }
 
-
         List<String> resultado = new ArrayList<>();
-
         for (int i = 0; i < copiaLista.size(); i++) {
-
             if (i >= n) break;
-
             Estudante e = copiaLista.get(i);
             double media = mediaDoEstudante(e.getId());
-
             resultado.add(e.getNome() + " - " + String.format("%.1f", media));
         }
-
         return resultado;
     }
 }
