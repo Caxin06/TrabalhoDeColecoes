@@ -1,4 +1,4 @@
-public class Estudante {
+public class Estudante implements Comparable<Estudante> {
     private int id;
     private String nome;
 
@@ -9,4 +9,14 @@ public class Estudante {
 
     public int getId() { return id; }
     public String getNome() { return nome; }
+
+    @Override
+    public String toString() {
+        return id + " - " + nome;
+    }
+
+    @Override
+    public int compareTo(Estudante outro) {
+        return this.nome.compareToIgnoreCase(outro.nome);
+    }
 }
